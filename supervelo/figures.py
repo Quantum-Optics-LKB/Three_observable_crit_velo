@@ -124,39 +124,43 @@ def fig4(table, err, sigma, out, extra=None):
     Args:
         table: dict observable -> array of beta_c (one per scan).
         err: dict observable -> array of standard uncertainties on beta_c, from
-            ``uncertainty.beta_c_uncertainty`` (sampling, threshold definition and
-            sound-velocity calibration added in quadrature).
+            ``uncertainty.beta_c_uncertainty`` (sampling and sound-velocity
+            calibration added in quadrature).
         sigma: sigma / xi of each scan.
         extra: optional dict observable -> (sigma, beta_c, error) for the run of Fig. 2,
-            drawn with the same symbols but without connecting line.
+            inserted among the other runs and connected to them.
 
-    The dashed line is the average of all the points of the six scans.
+    The dashed line is the asymptotic value ``params.BETA_C_INF`` (Eq. 6 of the paper);
+    the right axis gives beta_c / BETA_C_INF.
     """
     labels = {"vortex": "Vortex count", "force": "Hydrodynamic force",
               "velocity": "Impurity velocity"}
     fig, ax = plt.subplots(figsize=(3.7, 2.5), layout="constrained")
     top = 0.0
     for key in ("vortex", "force", "velocity"):
+        s = np.asarray(sigma, float)
         y, e = np.asarray(table[key], float), np.asarray(err[key], float)
-        ax.errorbar(sigma, y, yerr=e, color=COLORS[key], marker=MARKERS[key], ms=4.5, mew=1,
-                    mfc=_soft(COLORS[key]), mec=COLORS[key], capsize=2, lw=1.2, elinewidth=1,
+        if extra is not None:
+            s2, b2, e2 = extra[key]
+            s, y, e = np.append(s, s2), np.append(y, b2), np.append(e, e2)
+        order = np.argsort(s)
+        ax.errorbar(s[order], y[order], yerr=e[order], color=COLORS[key], marker=MARKERS[key], ms=4.5,
+                    mew=1, mfc=_soft(COLORS[key]), mec=COLORS[key], capsize=2, lw=1.2, elinewidth=1,
                     label=labels[key])
         top = max(top, np.nanmax(y + e))
-    if extra is not None:
-        for key, (s, b, e) in extra.items():
-            ax.errorbar(s, b, yerr=e, color=COLORS[key], marker=MARKERS[key], ms=4.5, mew=1,
-                        mfc=_soft(COLORS[key]), mec=COLORS[key], capsize=2, elinewidth=1, ls="")
-            top = max(top, b + e)
-    mean = float(np.nanmean([table[k] for k in table]))
-    ax.axhline(mean, color="k", ls="--", lw=1.5, zorder=0)
-    ax.text(0.04, mean - 0.035, rf"$\langle\beta_\mathrm{{c}}\rangle$ = {mean:.2f}",
-            transform=ax.get_yaxis_transform(), va="top")
+    ax.axhline(params.BETA_C_INF, color="k", ls="--", lw=1.5, zorder=0)
+    ax.text(0.04, params.BETA_C_INF + 0.012, r"$\beta_\mathrm{c}^{\infty}\simeq0.37$",
+            transform=ax.get_yaxis_transform(), va="bottom")
     ax.set_xlabel(r"$\sigma/\xi$")
     ax.set_ylabel(r"$\beta_\mathrm{c}$")
     ax.set_xlim(4.05, 6.6)
     ax.set_xticks([4.5, 5.0, 5.5, 6.0, 6.5])
     ax.set_ylim(0.1, max(0.8, top + 0.04))
     ax.legend(loc="upper right", fontsize=7)
+    sec = ax.secondary_yaxis("right", functions=(lambda b: b / params.BETA_C_INF,
+                                                 lambda r: r * params.BETA_C_INF))
+    sec.set_ylabel(r"$\beta_\mathrm{c}/\beta_\mathrm{c}^{\infty}$")
+    sec.set_yticks([0.5, 1.0, 1.5, 2.0])
     _save(fig, out)
     plt.close(fig)
 
