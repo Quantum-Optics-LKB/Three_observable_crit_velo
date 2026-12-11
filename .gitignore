@@ -1,57 +1,44 @@
-# --- Experimental data (about 24 GB) ---------------------------------------
-Data_defect/*
-# ... except the small result tables
-!Data_defect/
-!Data_defect/*/
-Data_defect/*/*
-!Data_defect/*/critical_mach_vs_defect_size.txt
+# The repository contains only the code and the small tables needed to reproduce the figures:
+# supervelo/, scripts/, data/pot_size.txt, results/*.csv, README.md, requirements.txt.
+
+# --- Experimental data (about 24 GB, not versioned) --------------------------
+Data_defect/
 *.npy
 *.npz
 *.tiff
 *.tif
 *.pkl
 *.pickle
-*.svg
+*.h5
+*.hdf5
 
-# --- Regenerable outputs ----------------------------------------------------
+# --- Regenerable outputs (figures are written to figures/) --------------------
 cache/
 figures/
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+*.eps
 
-# --- Manuscript under review and reference papers (private) -----------------
+# --- Private working folders and documents (not published) ------------------
 paper/
 references/
-*.pdf
+overleaf/
+V2/
+referee_response/
+annex/
+mail_*.md
+reponse_*.md
+*.zip
+*.docx
+*.doc
+*.pptx
+*.html
 
-# --- Private working notes --------------------------------------------------
-CLAUDE.md
-
-# --- Python / editor --------------------------------------------------------
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-.venv/
-env/
-.vscode/
-
-# --- LaTeX build files ------------------------------------------------------
+# --- LaTeX sources and build files (the manuscript is not published here) ----
 _build/
-*.aux
-*.log
-*.bbl
-*.blg
-*.out
-*.toc
-*.synctex.gz
-*.fls
-*.fdb_latexmk
-
-# --- Claude Code (local settings, memory, handoff notes) ---------------------
-.claude/
-CLAUDE.local.md
-CLAUDE.md
-.mcp.json
-
-# --- LaTeX sources wherever they are (manuscript is private) -----------------
 *.tex
 *.bib
 *.bst
@@ -64,8 +51,30 @@ CLAUDE.md
 *.snm
 *.vrb
 *.run.xml
-*-blx.bib
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
 
-# --- Drafts of replies to referees / co-authors -------------------------------
-mail_*.md
-reponse_*.md
+# --- Python / editor ---------------------------------------------------------
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+env/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Local assistant settings and notes ---------------------------------------
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json

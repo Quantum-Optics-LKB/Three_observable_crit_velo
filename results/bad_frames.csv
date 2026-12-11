@@ -1,0 +1,18 @@
+scan,frame,beta_recorded,reasons
+08291714_scan_k_defect,11,0.112,tilt of the fluid beam mis-measured (beta_y)
+08291714_scan_k_defect,17,0.078,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08291714_scan_k_defect,35,0.036,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08291714_scan_k_defect,49,0.072,tilt of the fluid beam mis-measured (beta_y)
+08291752_scan_k_defect,19,0.331,empty impurity image
+08291758_scan_k_defect,0,0.149,tilt of the fluid beam mis-measured (beta_y)
+08291758_scan_k_defect,32,0.016,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08291758_scan_k_defect,40,0.013,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08291758_scan_k_defect,48,0.681,empty impurity image
+08291809_scan_k_defect,23,0.058,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08291816_scan_k_defect,2,0.179,tilt of the fluid beam mis-measured (beta_y)
+08291816_scan_k_defect,16,0.095,tilt of the fluid beam mis-measured (beta_y); beta out of sequence
+08301817_scan_k_defect,38,0.514,empty fluid image; listed in params.BAD_FRAMES
+08301817_scan_k_defect,56,0.253,tilt of the fluid beam mis-measured (beta_y); beta out of sequence; listed in params.BAD_FRAMES
+08301817_scan_k_defect,64,0.765,empty fluid image; listed in params.BAD_FRAMES
+08301817_scan_k_defect,70,0.813,empty fluid image; listed in params.BAD_FRAMES
+08301817_scan_k_defect,95,0.341,tilt of the fluid beam mis-measured (beta_y); beta out of sequence; listed in params.BAD_FRAMES

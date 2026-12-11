@@ -12,7 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from supervelo import params, potential  # noqa: E402
+from supervelo import params, potential, quality  # noqa: E402
 
 
 def main():
@@ -27,7 +27,8 @@ def main():
     print("scan".ljust(26), "sigma/xi".rjust(9), "pot_size.txt".rjust(13),
           "other frames (min-max)".rjust(24))
     for scan in args.scans:
-        radii = [potential.impurity_radius(args.data_root / scan, frame=f) for f in args.frames]
+        bad = quality.bad_frames(args.data_root / scan)  # aberrant frames are skipped
+        radii = [potential.impurity_radius(args.data_root / scan, frame=f) for f in args.frames if f not in bad]
         ref = reference.get(scan)
         spread = f"{min(radii):.2f}-{max(radii):.2f}" if len(radii) > 1 else ""
         print(scan.ljust(26), f"{radii[0]:9.3f}",

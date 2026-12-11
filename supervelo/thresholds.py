@@ -2,8 +2,14 @@
 
 All three observables (vortex count, drag force, impurity velocity) are reduced
 to the same question: at which Mach number beta does a signal first leave its
-sub-critical behaviour? ``find_onset`` answers it for any signal, and the
-helpers below build the signal-specific baseline and threshold.
+sub-critical behaviour? ``find_onset`` answers it for any signal.
+
+* The hydrodynamic force (Fig. 2c) and the impurity velocity (Fig. 3) use the
+  same criterion, ``excess_onset``: the signal must exceed its sub-critical level
+  by ``n_sigma`` standard deviations of its sub-critical fluctuations, for three
+  successive points.
+* The vortex count (Fig. 2a) is an integer signal: the onset is the first pair
+  seen in two successive frames (``vortex_onset``).
 """
 
 from dataclasses import dataclass
@@ -11,14 +17,16 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.ndimage import median_filter
 
+from . import params
+
 
 @dataclass
 class Onset:
     """Critical Mach number found for one scan.
 
     ``first`` is the first beta at which the criterion is met (``consecutive``
-    successive points), ``last_before`` is the point just before it. The paper
-    quotes the latter for the force ("last data point preceding ...").
+    successive points); it is the value quoted and plotted. ``last_before`` is the
+    point just before it, used for the sampling uncertainty (``uncertainty.py``).
     """
 
     first: float
@@ -67,52 +75,47 @@ def robust_line(x, y, n_iter=5):
     return p
 
 
-def velocity_onset(
-    beta, delta_v, threshold=0.04, lag=(0.03, 0.25), consecutive=3, beta_min=0.1
+def excess_onset(
+    beta,
+    signal,
+    n_sigma=params.ONSET_NSIGMA,
+    noise_window=params.ONSET_NOISE_WINDOW,
+    consecutive=params.ONSET_CONSECUTIVE,
 ) -> Onset:
-    """Onset of the impurity upstream motion (Fig. 3).
+    """Common onset criterion of the force and of the impurity velocity.
+
+    The sub-critical level and the noise are the mean and the standard deviation
+    of the signal for ``beta < noise_window`` (superfluid regime). The onset is the
+    first ``beta >= noise_window`` at which the signal departs from this level by
+    more than ``n_sigma`` times the noise, for ``consecutive`` successive points.
+    The threshold thus adapts to the noise of each scan, whatever the units of the
+    signal (arbitrary units for the force, units of c_s for the velocity).
+
+    The direction of the departure is that of the largest excursion of the signal
+    (after a 5-point running median, so that a single spike cannot decide it), which
+    makes the criterion independent of the sign convention of the signal.
+    """
+    beta, signal = sort_by_beta(beta, signal)
+    quiet = beta < noise_window
+    base, noise = signal[quiet].mean(), signal[quiet].std()
+    smooth = median_filter(signal, size=5, mode="nearest")
+    sign = np.sign(smooth[np.argmax(np.abs(smooth - base))] - base)
+    return find_onset(beta, sign * (signal - base), n_sigma * noise, consecutive, beta_min=noise_window)
+
+
+def force_onset(beta, force, **kwargs) -> Onset:
+    """Onset of the hydrodynamic force along the flow (Fig. 2c), see ``excess_onset``."""
+    return excess_onset(beta, force, **kwargs)
+
+
+def velocity_onset(beta, delta_v, **kwargs) -> Onset:
+    """Onset of the impurity upstream motion (Fig. 3), see ``excess_onset``.
 
     The signal is the deviation ``delta_v - beta`` of Delta v_i / c_s from the
-    superfluid line (the black line of Fig. 3), smoothed with a 3-point median
-    filter. The onset is the first beta where the signal exceeds its *local*
-    sub-critical level by ``threshold`` (in units of c_s) for ``consecutive``
-    successive points. The local level is the median of the signal over
-    ``[beta - lag[1], beta - lag[0]]``, i.e. over the points just before.
-
-    Comparing with the preceding points instead of a fixed baseline detects the
-    first departure from the previous behaviour, whether it is a step or the start
-    of a ramp, and is not fooled by the slow drift of the baseline or by a larger
-    response at higher beta.
+    superfluid line Delta v_i / c_s = beta (black line of Fig. 3).
     """
-    beta, delta_v = sort_by_beta(beta, delta_v)
-    raw = delta_v - beta
-    dev = median_filter(raw, size=3, mode="nearest")
-    excess = np.full_like(beta, np.nan)
-    for i, b in enumerate(beta):
-        before = (beta >= max(b - lag[1], 0.03)) & (beta <= b - lag[0])
-        if before.sum() >= 3:
-            excess[i] = dev[i] - np.median(raw[before])
-    return find_onset(beta, excess, threshold, consecutive, beta_min)
-
-
-def force_onset(
-    beta, force, noise_window=0.2, fraction=0.1, n_sigma=None, consecutive=3
-) -> Onset:
-    """Onset of the hydrodynamic force along the flow (Fig. 2c).
-
-    The baseline is the mean force for ``beta < noise_window`` (superfluid regime,
-    zero force). The threshold is either ``fraction`` of the rise
-    (smoothed maximum minus baseline), or ``n_sigma`` times the standard
-    deviation of the noise if ``n_sigma`` is given.
-    """
-    beta, force = sort_by_beta(beta, force)
-    quiet = beta < noise_window
-    base, noise = force[quiet].mean(), force[quiet].std()
-    smooth = median_filter(force, size=5, mode="nearest")
-    rise = np.abs(smooth - base).max()
-    thr = n_sigma * noise if n_sigma is not None else fraction * rise
-    sign = np.sign(smooth[np.argmax(np.abs(smooth - base))] - base)
-    return find_onset(beta, sign * (force - base), thr, consecutive, beta_min=noise_window)
+    beta = np.asarray(beta, dtype=float)
+    return excess_onset(beta, np.asarray(delta_v, dtype=float) - beta, **kwargs)
 
 
 def vortex_onset(beta, pairs, consecutive=2, beta_min=0.05) -> Onset:
